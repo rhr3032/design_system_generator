@@ -31,89 +31,157 @@ export const generatePreviewData = (tokenData: TokenData, platform: 'react' | 'f
   }
 };
 
+// Convert hex color to DTCG format
+const hexToRgb = (hex: string) => {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return result ? {
+    r: parseInt(result[1], 16),
+    g: parseInt(result[2], 16),
+    b: parseInt(result[3], 16)
+  } : null;
+};
+
+// Convert Figma variable to DTCG format
+const convertToDTCG = (variables: Array<any>, mode: 'light' | 'dark' = 'light') => {
+  const dtcg: any = {};
+  
+  variables.forEach(variable => {
+    const pathParts = variable.name.split('/');
+    let current = dtcg;
+    
+    // Navigate/create nested structure
+    for (let i = 0; i < pathParts.length - 1; i++) {
+      const part = pathParts[i];
+      if (!current[part]) {
+        current[part] = {};
+      }
+      current = current[part];
+    }
+    
+    const tokenName = pathParts[pathParts.length - 1];
+    const modeKey = mode === 'light' ? 'mode:light' : 'mode:dark';
+    
+    // Create token with $value and $type
+    if (variable.type === 'COLOR') {
+      const colorValue = variable.valuesByMode?.[modeKey];
+      if (colorValue) {
+        let r, g, b;
+        
+        // Handle both direct RGB and SOLID type structure
+        if (typeof colorValue === 'object') {
+          if ('type' in colorValue && colorValue.type === 'SOLID') {
+            r = Math.round(colorValue.r * 255);
+            g = Math.round(colorValue.g * 255);
+            b = Math.round(colorValue.b * 255);
+          } else if ('r' in colorValue) {
+            r = Math.round(colorValue.r * 255);
+            g = Math.round(colorValue.g * 255);
+            b = Math.round(colorValue.b * 255);
+          }
+        }
+        
+        if (r !== undefined && g !== undefined && b !== undefined) {
+          const hex = `#${r.toString(16).padStart(2, '0').toUpperCase()}${g.toString(16).padStart(2, '0').toUpperCase()}${b.toString(16).padStart(2, '0').toUpperCase()}`;
+          
+          current[tokenName] = {
+            $type: 'color',
+            $value: hex,
+            $description: variable.description || ''
+          };
+        }
+      }
+    } else if (variable.type === 'STRING') {
+      const value = variable.valuesByMode?.[modeKey];
+      if (value !== undefined) {
+        current[tokenName] = {
+          $type: 'string',
+          $value: value,
+          $description: variable.description || ''
+        };
+      }
+    } else if (variable.type === 'FLOAT') {
+      const value = variable.valuesByMode?.[modeKey];
+      if (value !== undefined) {
+        current[tokenName] = {
+          $type: 'number',
+          $value: value,
+          $description: variable.description || ''
+        };
+      }
+    }
+  });
+  
+  return dtcg;
+};
+
 export const downloadFigmaVariables = async (tokenData: TokenData, platform: 'react' | 'flutter') => {
   try {
-    console.log('Generating Figma Variables ZIP for platform:', platform);
+    console.log('Generating DTCG tokens ZIP for platform:', platform);
     
     // Dynamic import JSZip
     const JSZip = (await import('jszip')).default;
     const zip = new JSZip();
     
     const { primitives, tokens } = generatePreviewData(tokenData, platform);
-    
-    // Create the correct Figma Variables JSON structure
-    // Each file should contain ONE collection in the EXACT format that Figma expects
-    
-    // Generate variable IDs array for primitives
-    const primitivesVariableIds = primitives.variables.map(variable => variable.id);
-    
-    // Generate variable IDs array for tokens  
-    const tokensVariableIds = tokens.variables.map(variable => variable.id);
-    
-    // Primitives Collection JSON - CORRECT FORMAT
-    const primitivesData = {
-      id: "VariableCollectionId:1333:2315",  // Required root ID
-      name: primitives.name,
-      modes: primitives.modes.reduce((acc, mode) => {
-        acc[mode.modeId] = mode.name;
-        return acc;
-      }, {} as any),
-      variableIds: primitivesVariableIds,  // Required variableIds array
-      variables: primitives.variables.map(variable => ({  // Variables as ARRAY, not object
-        id: variable.id,
-        name: variable.name,
-        description: variable.description || "",
-        type: variable.type,
-        scopes: variable.scopes || ["ALL_SCOPES"],
-        hiddenFromPublishing: variable.hiddenFromPublishing || false,
-        codeSyntax: variable.codeSyntax || {},
-        valuesByMode: variable.valuesByMode,
-        resolvedValuesByMode: variable.resolvedValuesByMode
-      }))
-    };
 
-    // Tokens Collection JSON - CORRECT FORMAT
-    const tokensData = {
-      id: "VariableCollectionId:1334:2316",  // Required root ID 
-      name: tokens.name,
-      modes: tokens.modes.reduce((acc, mode) => {
-        acc[mode.modeId] = mode.name;
-        return acc;
-      }, {} as any),
-      variableIds: tokensVariableIds,  // Required variableIds array
-      variables: tokens.variables.map(variable => ({  // Variables as ARRAY, not object
-        id: variable.id,
-        name: variable.name,
-        description: variable.description || "",
-        type: variable.type,
-        scopes: variable.scopes || ["ALL_SCOPES"],
-        hiddenFromPublishing: variable.hiddenFromPublishing || false,
-        codeSyntax: variable.codeSyntax || {},
-        valuesByMode: variable.valuesByMode,
-        resolvedValuesByMode: variable.resolvedValuesByMode
-      }))
-    };
+    console.log('Generating DTCG format:');
+    console.log('Primitives variables count:', primitives.variables.length);
+    console.log('Tokens variables count:', tokens.variables.length);
 
-    console.log('Generated Figma collections:');
-    console.log('Primitives variables count:', primitivesData.variables.length);
-    console.log('Tokens variables count:', tokensData.variables.length);
+    // Generate DTCG format files for both light and dark modes
+    const primitivesLightDTCG = convertToDTCG(primitives.variables, 'light');
+    const primitivesDarkDTCG = convertToDTCG(primitives.variables, 'dark');
+    const tokensLightDTCG = convertToDTCG(tokens.variables, 'light');
+    const tokensDarkDTCG = convertToDTCG(tokens.variables, 'dark');
 
-    // Add each collection as a JSON file to the ZIP
-    zip.file(`${platform}-design-system-primitives.json`, JSON.stringify(primitivesData, null, 2));
-    zip.file(`${platform}-design-system-tokens.json`, JSON.stringify(tokensData, null, 2));
+    // Add DTCG format files
+    zip.file(`${platform}-primitives-light.tokens.json`, JSON.stringify(primitivesLightDTCG, null, 2));
+    zip.file(`${platform}-primitives-dark.tokens.json`, JSON.stringify(primitivesDarkDTCG, null, 2));
+    zip.file(`${platform}-tokens-light.tokens.json`, JSON.stringify(tokensLightDTCG, null, 2));
+    zip.file(`${platform}-tokens-dark.tokens.json`, JSON.stringify(tokensDarkDTCG, null, 2));
 
     // Add a comprehensive README file with import instructions
-    const readme = `# Figma Variables Import Package
+    const readme = `# DTCG Design Tokens Package
 
-This ZIP contains design system variables for ${platform.charAt(0).toUpperCase() + platform.slice(1)} that can be imported into Figma.
+This ZIP contains design system tokens for ${platform.charAt(0).toUpperCase() + platform.slice(1)} in DTCG (Design Tokens Community Group) standard format.
 
 ## Files Included:
-- \`${platform}-design-system-primitives.json\` - Base colors, typography, spacing, and foundational tokens (${primitivesData.variables.length} variables)
-- \`${platform}-design-system-tokens.json\` - Component tokens, semantic colors, and theme-specific variables (${tokensData.variables.length} variables)
+
+**Light Mode:**
+- \`${platform}-primitives-light.tokens.json\` - Light mode primitives (${primitives.variables.length} variables)
+- \`${platform}-tokens-light.tokens.json\` - Light mode semantic tokens (${tokens.variables.length} variables)
+
+**Dark Mode:**
+- \`${platform}-primitives-dark.tokens.json\` - Dark mode primitives (${primitives.variables.length} variables)
+- \`${platform}-tokens-dark.tokens.json\` - Dark mode semantic tokens (${tokens.variables.length} variables)
+
+## What is DTCG Format?
+
+DTCG (Design Tokens Community Group) is the industry-standard format for design tokens. It uses:
+- Nested token structure with \`$value\` fields
+- Standard \`$type\` fields (color, string, number)
+- \`$description\` metadata
+- Better compatibility with design tools and plugins
 
 ## How to Import:
 
-### Method 1: Using Variables Import Plugin (Recommended)
+### Method 1: Using Tokens Studio (DTCG Format - RECOMMENDED)
+1. **Install Tokens Studio Plugin**:
+   - Open Figma → Plugins → Browse all plugins
+   - Search for "Tokens Studio for Figma"
+   - Install the plugin
+
+2. **Import DTCG Tokens**:
+   - Run Tokens Studio plugin
+   - Click "Load from File" or "Import"
+   - Import light mode files first:
+     - \`${platform}-primitives-light.tokens.json\`
+     - \`${platform}-tokens-light.tokens.json\`
+   - Then import dark mode files:
+     - \`${platform}-primitives-dark.tokens.json\`
+     - \`${platform}-tokens-dark.tokens.json\`
+
+### Method 2: Using Variables Import Plugin (Figma Format)
 1. **Install the Plugin**:
    - Open Figma → Plugins → Browse all plugins
    - Search for "Variables Import" or "Import Variables"
@@ -121,160 +189,158 @@ This ZIP contains design system variables for ${platform.charAt(0).toUpperCase()
 
 2. **Import Variables**:
    - Run the Variables Import plugin in Figma
-   - Upload each JSON file separately:
-     - First: \`${platform}-design-system-primitives.json\`
-     - Second: \`${platform}-design-system-tokens.json\`
-   - The plugin will create two variable collections
+   - Upload the Figma format files:
+     - First: \`${platform}-design-system-primitives-figma.json\`
+     - Second: \`${platform}-design-system-tokens-figma.json\`
 
-### Method 2: Manual Import (Alternative)
-1. **Open Figma File**
-2. **Go to Variables Panel**: Design Panel → Variables
-3. **Import Variables**: Click the import button in Variables panel
-4. **Upload Files**: Import each JSON file individually
-
-## Verification Steps:
-1. **Check Variables Panel**: You should see two collections:
-   - "${primitives.name}" (${primitivesData.variables.length} variables)
-   - "${tokens.name}" (${tokensData.variables.length} variables)
-2. **Check Modes**: Each collection should have Light and Dark modes
-3. **Test Variables**: Try applying variables to design elements
+### Method 2: Style Dictionary + Figma Variables
+1. Use Style Dictionary to transform DTCG tokens
+2. Export to Figma Variables format
+3. Import via Figma's Variables panel
 
 ## What's Included:
 
-### ${primitives.name} (${primitivesData.variables.length} Variables)
+## What is DTCG Format?
+
+DTCG (Design Tokens Community Group) is the industry-standard format for design tokens:
+- Nested token structure with \`$value\`, \`$type\`, and \`$description\` fields
+- Compatible with Figma, Tokens Studio, Style Dictionary, and other tools
+- Easy to read and version control friendly
+- Supports all token types: colors, typography, spacing, and more
+
+## Token Structure Example:
+
+\`\`\`json
+{
+  "Colors": {
+    "Primary": {
+      "500": {
+        "$type": "color",
+        "$value": "#3B82F6",
+        "$description": "Primary brand color"
+      }
+    }
+  }
+}
+\`\`\`
+
+## How to Import into Figma:
+
+### Method 1: Tokens Studio for Figma (Recommended)
+1. **Install Tokens Studio**:
+   - Open Figma → Plugins → Browse all plugins
+   - Search for "Tokens Studio for Figma"
+   - Install and run the plugin
+
+2. **Import Tokens**:
+   - In Tokens Studio, click on the settings icon
+   - Select "Load from File" or "Import tokens"
+   - Import light mode files:
+     - \`${platform}-primitives-light.tokens.json\`
+     - \`${platform}-tokens-light.tokens.json\`
+   - Create a new theme/mode for dark mode
+   - Import dark mode files:
+     - \`${platform}-primitives-dark.tokens.json\`
+     - \`${platform}-tokens-dark.tokens.json\`
+
+3. **Apply to Design**:
+   - Select design elements
+   - Apply tokens from Tokens Studio panel
+   - Tokens automatically sync with Figma variables
+
+### Method 2: Style Dictionary + Figma Variables
+1. Use Style Dictionary to transform DTCG tokens
+2. Export to Figma Variables format
+3. Import via Figma's Variables panel
+
+## What's Included:
+
+### Primitives (${primitives.variables.length} Variables)
 **Colors:**
-- Primary, Secondary, Accent scales with hover states
-- Neutral/Gray scale for backgrounds and text
-- Comprehensive semantic colors: Success, Warning, Error, Info, Destructive
-- Surface colors for backgrounds, cards, modals
-- Text hierarchy colors with proper contrast
-- Border colors for different states
+- Primary, Secondary, Accent color scales
+- Neutral/Gray scale (50-950)
+- Semantic colors: Success, Warning, Error, Info
+- Surface colors for backgrounds
+- Text hierarchy colors
+- Border colors
 
 **Typography:**
 - Font families (Brand, System, Mono)
 - Font weights from Thin to Black
-- Font sizes from XS to 8XL (${platform === 'react' ? 'Web scale' : 'Material Design 3 scale'})
+- Font sizes from XS to 8XL
 - Line heights and letter spacing
 
 **Spacing & Layout:**
-- Base spacing scale (${platform === 'react' ? 'rem-based' : '4px base unit'})
-- Component spacing for buttons, inputs, cards
-- Layout spacing with container sizes
+- Base spacing scale
+- Component spacing
+- Layout containers
 
 **Other Systems:**
 - Border radius scale
-- ${platform === 'react' ? 'Box shadows (CSS compatible)' : 'Material elevation levels'}
+- Shadows/Elevation
 - Component dimensions
 
-### ${tokens.name} (${tokensData.variables.length} Variables)
+### Semantic Tokens (${tokens.variables.length} Variables)
 **Component Tokens:**
 - Button styles (Primary, Secondary, Outline, Disabled)
 - Form elements (Input, Label, Error states)
-- Card components with hover effects
-- Navigation elements
-- Modal and overlay styling
+- Cards, Navigation, Modals
+- Tables, Dropdowns, Tabs
+- Tooltips and Dividers
 
-**Enhanced Alert System:**
-- **Primary & Secondary Brand Alerts**: Background, Border, Text, Icon
-- **Success Alerts**: Complete green semantic system  
-- **Warning Alerts**: Complete amber semantic system
-- **Error Alerts**: Complete red semantic system
-- **Info Alerts**: Complete blue semantic system
-- **Destructive Alerts**: Alternative error system
-
-**Additional Tokens:**
-- Badge components with semantic variants
-- Table styling with hover and selection states
-- Dropdown and tab components
-- Tooltip and divider styling
-- Focus indicators and text selection
+**Alert System:**
+- Primary & Secondary brand alerts
+- Success, Warning, Error, Info alerts
+- Complete color systems for each type
 
 ## Design System Features:
+✅ **DTCG Standard**: Industry-standard design token format  
 ✅ **${platform.charAt(0).toUpperCase() + platform.slice(1)} Optimized**: Perfect for ${platform} development workflow  
-✅ **Light & Dark Mode**: Complete theme support with ${primitives.modes.length} modes
-✅ **Semantic Colors**: Success, Warning, Error, Info with proper contrast
-✅ **Component Tokens**: ${tokensData.variables.length} pre-built component styles
+✅ **Light & Dark Mode**: Separate files for easy theme management  
+✅ **Semantic Colors**: Success, Warning, Error, Info with proper contrast  
+✅ **Component Tokens**: ${tokens.variables.length} pre-built component styles  
 ✅ **Accessibility**: WCAG-compliant contrast ratios  
-✅ **Consistent Naming**: Matches exported code packages perfectly
+✅ **Tool Compatible**: Works with Tokens Studio, Style Dictionary, and more  
 
-## Alert System Structure:
-The alert system includes comprehensive tokens for each semantic type:
+## Using with Code:
 
-### Brand Alerts (Primary/Secondary)
-- Background, Border, Text, Icon colors
-- Proper light/dark mode variants
-- Dynamic color adaptation
+The token names in these files match the code packages you can download from the Design System Generator. This ensures perfect sync between design and development.
 
-### Semantic Alerts (Success/Warning/Error/Info)
-- Standardized color palette
-- Accessible contrast ratios
-- Consistent visual hierarchy
-- Light and dark mode support
-
-## Typography Scale:
-${platform === 'react' ? `
-- **Web-optimized sizes**: XS (12px) to 8XL (96px)
-- **System fonts**: Apple/Segoe UI fallbacks
-- **Mono fonts**: SF Mono, Monaco, Inconsolata
-` : `
-- **Material Design 3**: Display, Headline, Title, Body, Label scales
-- **Touch-friendly**: Optimized for mobile interfaces
-- **Roboto system**: Google's Material font family
-`}
-
-## Color System:
-- **${primitivesData.variables.filter(variable => variable.name.includes('Color')).length}+ color variables** across all categories
-- **Semantic colors** with proper light/dark variants
-- **Brand colors** with hover and active states
-- **Surface colors** for backgrounds and containers
-- **Text colors** with accessibility hierarchy
+**Example Token Path:**
+- DTCG: \`Colors.Primary.500.$value\`
+- Code: \`colors.primary[500]\` or \`--color-primary-500\`
 
 ## Troubleshooting:
 
-**Error: "Expected string, received object"**
-- This has been fixed in this version
-- Each collection is now properly formatted for Figma import
+**Tokens Not Importing:**
+- Make sure you're using Tokens Studio for Figma plugin
+- Import one file at a time
+- Check that files end with \`.tokens.json\`
 
-**Variables Not Importing:**
-- Make sure you're using the latest Variables Import plugin
-- Try importing one file at a time
-- Check that your Figma version supports Variables
+**Colors Look Wrong:**
+- Verify you're importing the correct mode (light/dark)
+- Check that your Figma version is up to date
 
-**Only Some Variables Appearing:**
-- Import both JSON files (Primitives AND Tokens)
-- Refresh the Variables panel after import
-- Check both Light and Dark modes
-
-**Import Plugin Not Working:**
-- Try the manual import method via Variables panel
-- Ensure JSON files are valid (they're generated automatically)
-- Contact Figma support if issues persist
-
-## Next Steps:
-1. **Import Variables** into your Figma file
-2. **Download Code Package** from the Design System Generator
-3. **Apply Variables** to your design components
-4. **Sync with Development**: Use matching variable names in code
+**Need Help:**
+- Check the Tokens Studio documentation
+- Visit the DTCG specification: https://tr.designtokens.org/
 
 ---
 **Generated by Design System Generator**  
-Bridging design and development with consistent tokens  
+DTCG Format • ${primitives.variables.length + tokens.variables.length} Total Tokens • Light & Dark Modes
 
 **Package Details:**
 - Platform: ${platform.charAt(0).toUpperCase() + platform.slice(1)}
-- Total Variables: ${primitivesData.variables.length + tokensData.variables.length}
-- Modes: Light & Dark
-- Collections: 2 (Primitives + Semantic Tokens)
-- Alert Types: 6 (Primary, Secondary, Success, Warning, Error, Info)
-- Color Categories: Brand, Semantic, Surface, Text, Border
-- Typography: Complete scale with weights and spacing
-- Components: Comprehensive token system
+- Format: DTCG (Design Tokens Community Group)
+- Total Variables: ${primitives.variables.length + tokens.variables.length}
+- Files: 4 (2 Light + 2 Dark)
+- Categories: Primitives + Semantic Tokens
 `;
 
     // Add README to ZIP
     zip.file('README.md', readme);
 
-    console.log('Figma Variables ZIP package created, initiating download...');
+    console.log('DTCG tokens ZIP package created, initiating download...');
 
     // Generate and download the ZIP file
     const blob = await zip.generateAsync({ type: 'blob' });
@@ -282,16 +348,16 @@ Bridging design and development with consistent tokens
     
     const link = document.createElement('a');
     link.href = url;
-    link.download = `figma-variables-${platform}-design-system.zip`;
+    link.download = `${platform}-design-tokens-dtcg.zip`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
-    console.log('Figma Variables ZIP downloaded successfully');
+    console.log('DTCG tokens ZIP downloaded successfully');
   } catch (error) {
-    console.error('Error generating Figma Variables ZIP:', error);
-    throw new Error(`Failed to generate Figma Variables: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    console.error('Error generating DTCG tokens:', error);
+    throw new Error(`Failed to generate DTCG tokens: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 };
 

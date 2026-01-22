@@ -1,0 +1,162 @@
+{
+  "version": 2,
+  "collections": [
+    {
+      "id": "VariableCollectionId:1333:2315",
+      "name": "Primitives",
+      "modes": [
+        {
+          "modeId": "mode:light",
+          "name": "Light"
+        },
+        {
+          "modeId": "mode:dark",
+          "name": "Dark"
+        }
+      ],
+      "variables": [
+        {
+          "id": "VariableID:1000",
+          "name": "color/primary",
+          "description": "Primary brand color",
+          "type": "COLOR",
+          "scopes": ["ALL_SCOPES"],
+          "hiddenFromPublishing": false,
+          "codeSyntax": {},
+          "valuesByMode": {
+            "mode:light": {
+              "type": "SOLID",
+              "r": 0.553,
+              "g": 0.122,
+              "b": 0.957,
+              "a": 1
+            },
+            "mode:dark": {
+              "type": "SOLID",
+              "r": 0.655,
+              "g": 0.227,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "VariableID:1001",
+          "name": "color/white",
+          "description": "White color",
+          "type": "COLOR",
+          "scopes": ["ALL_SCOPES"],
+          "hiddenFromPublishing": false,
+          "codeSyntax": {},
+          "valuesByMode": {
+            "mode:light": {
+              "type": "SOLID",
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "mode:dark": {
+              "type": "SOLID",
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "VariableID:1002",
+          "name": "color/black",
+          "description": "Black color",
+          "type": "COLOR",
+          "scopes": ["ALL_SCOPES"],
+          "hiddenFromPublishing": false,
+          "codeSyntax": {},
+          "valuesByMode": {
+            "mode:light": {
+              "type": "SOLID",
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            },
+            "mode:dark": {
+              "type": "SOLID",
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableCollectionId:1334:2316",
+      "name": "Semantic",
+      "modes": [
+        {
+          "modeId": "mode:light",
+          "name": "Light"
+        },
+        {
+          "modeId": "mode:dark",
+          "name": "Dark"
+        }
+      ],
+      "variables": [
+        {
+          "id": "VariableID:2000",
+          "name": "button/primary/background",
+          "description": "Primary button background color",
+          "type": "COLOR",
+          "scopes": ["ALL_SCOPES"],
+          "hiddenFromPublishing": false,
+          "codeSyntax": {},
+          "valuesByMode": {
+            "mode:light": {
+              "type": "SOLID",
+              "r": 0.553,
+              "g": 0.122,
+              "b": 0.957,
+              "a": 1
+            },
+            "mode:dark": {
+              "type": "SOLID",
+              "r": 0.655,
+              "g": 0.227,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "VariableID:2001",
+          "name": "button/primary/text",
+          "description": "Primary button text color",
+          "type": "COLOR",
+          "scopes": ["ALL_SCOPES"],
+          "hiddenFromPublishing": false,
+          "codeSyntax": {},
+          "valuesByMode": {
+            "mode:light": {
+              "type": "SOLID",
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "mode:dark": {
+              "type": "SOLID",
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

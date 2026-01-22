@@ -82,24 +82,6 @@ export function generateFlutterPrimitives(tokenData: TokenData) {
           b: darkRgb.b,
           a: 1
         }
-      },
-      resolvedValuesByMode: {
-        "mode:light": {
-          resolvedValue: {
-            r: lightRgb.r,
-            g: lightRgb.g,
-            b: lightRgb.b,
-            a: 1
-          }
-        },
-        "mode:dark": {
-          resolvedValue: {
-            r: darkRgb.r,
-            g: darkRgb.g,
-            b: darkRgb.b,
-            a: 1
-          }
-        }
       }
     };
   };
@@ -120,10 +102,6 @@ export function generateFlutterPrimitives(tokenData: TokenData) {
       valuesByMode: {
         "mode:light": value,
         "mode:dark": value
-      },
-      resolvedValuesByMode: {
-        "mode:light": { resolvedValue: value },
-        "mode:dark": { resolvedValue: value }
       }
     };
   };
@@ -144,10 +122,6 @@ export function generateFlutterPrimitives(tokenData: TokenData) {
       valuesByMode: {
         "mode:light": value,
         "mode:dark": value
-      },
-      resolvedValuesByMode: {
-        "mode:light": { resolvedValue: value },
-        "mode:dark": { resolvedValue: value }
       }
     };
   };
@@ -408,24 +382,6 @@ export function generateFlutterTokens(tokenData: TokenData) {
           b: darkRgb.b,
           a: 1
         }
-      },
-      resolvedValuesByMode: {
-        "mode:light": {
-          resolvedValue: {
-            r: lightRgb.r,
-            g: lightRgb.g,
-            b: lightRgb.b,
-            a: 1
-          }
-        },
-        "mode:dark": {
-          resolvedValue: {
-            r: darkRgb.r,
-            g: darkRgb.g,
-            b: darkRgb.b,
-            a: 1
-          }
-        }
       }
     };
   };
@@ -446,10 +402,6 @@ export function generateFlutterTokens(tokenData: TokenData) {
       valuesByMode: {
         "mode:light": value,
         "mode:dark": value
-      },
-      resolvedValuesByMode: {
-        "mode:light": { resolvedValue: value },
-        "mode:dark": { resolvedValue: value }
       }
     };
   };
@@ -470,10 +422,6 @@ export function generateFlutterTokens(tokenData: TokenData) {
       valuesByMode: {
         "mode:light": value,
         "mode:dark": value
-      },
-      resolvedValuesByMode: {
-        "mode:light": { resolvedValue: value },
-        "mode:dark": { resolvedValue: value }
       }
     };
   };

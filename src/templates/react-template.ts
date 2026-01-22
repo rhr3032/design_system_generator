@@ -82,24 +82,6 @@ export function generateReactPrimitives(tokenData: TokenData) {
           b: darkRgb.b,
           a: 1
         }
-      },
-      resolvedValuesByMode: {
-        "mode:light": {
-          resolvedValue: {
-            r: lightRgb.r,
-            g: lightRgb.g,
-            b: lightRgb.b,
-            a: 1
-          }
-        },
-        "mode:dark": {
-          resolvedValue: {
-            r: darkRgb.r,
-            g: darkRgb.g,
-            b: darkRgb.b,
-            a: 1
-          }
-        }
       }
     };
   };
@@ -120,10 +102,6 @@ export function generateReactPrimitives(tokenData: TokenData) {
       valuesByMode: {
         "mode:light": value,
         "mode:dark": value
-      },
-      resolvedValuesByMode: {
-        "mode:light": { resolvedValue: value },
-        "mode:dark": { resolvedValue: value }
       }
     };
   };
@@ -144,10 +122,6 @@ export function generateReactPrimitives(tokenData: TokenData) {
       valuesByMode: {
         "mode:light": value,
         "mode:dark": value
-      },
-      resolvedValuesByMode: {
-        "mode:light": { resolvedValue: value },
-        "mode:dark": { resolvedValue: value }
       }
     };
   };
@@ -450,24 +424,6 @@ export function generateReactTokens(tokenData: TokenData) {
           b: darkRgb.b,
           a: 1
         }
-      },
-      resolvedValuesByMode: {
-        "mode:light": {
-          resolvedValue: {
-            r: lightRgb.r,
-            g: lightRgb.g,
-            b: lightRgb.b,
-            a: 1
-          }
-        },
-        "mode:dark": {
-          resolvedValue: {
-            r: darkRgb.r,
-            g: darkRgb.g,
-            b: darkRgb.b,
-            a: 1
-          }
-        }
       }
     };
   };
@@ -488,10 +444,6 @@ export function generateReactTokens(tokenData: TokenData) {
       valuesByMode: {
         "mode:light": value,
         "mode:dark": value
-      },
-      resolvedValuesByMode: {
-        "mode:light": { resolvedValue: value },
-        "mode:dark": { resolvedValue: value }
       }
     };
   };
@@ -512,10 +464,6 @@ export function generateReactTokens(tokenData: TokenData) {
       valuesByMode: {
         "mode:light": value,
         "mode:dark": value
-      },
-      resolvedValuesByMode: {
-        "mode:light": { resolvedValue: value },
-        "mode:dark": { resolvedValue: value }
       }
     };
   };
